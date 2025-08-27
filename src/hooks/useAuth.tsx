@@ -6,6 +6,7 @@ interface UserInfo {
   username?: string;
   email?: string;
   roles?: string[];
+  permissions?: string[];
   exp: number;
 }
 
@@ -21,7 +22,6 @@ const useAuth = () => {
       str += "=";
     }
     try {
-      // Para la mayoría de JWTs, esto funcionará bien
       return decodeURIComponent(
         atob(str)
           .split("")
@@ -46,7 +46,7 @@ const useAuth = () => {
       // Verificar si el token ha expirado
       const currentTime = Math.floor(Date.now() / 1000);
       if (payload.exp && payload.exp < currentTime) {
-        localStorage.removeItem("token"); // Limpiar token expirado
+        localStorage.removeItem("token");
         return null;
       }
 
@@ -63,6 +63,22 @@ const useAuth = () => {
     }
   };
 
+  // Función para verificar si el usuario es administrador
+  const isAdmin = (userInfo: UserInfo | null): boolean => {
+    if (!userInfo || !userInfo.roles) return false;
+    
+    // Convierte a array si es un string
+    const roles = Array.isArray(userInfo.roles) ? userInfo.roles : [userInfo.roles];
+    
+    // Verifica diferentes posibles nombres de rol de admin
+    return roles.some(role => 
+      role.toLowerCase().includes('admin') || 
+      role.toLowerCase().includes('administrator') ||
+      role === 'admin' ||
+      role === 'ADMIN'
+    );
+  };
+
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -73,10 +89,9 @@ const useAuth = () => {
         setIsAuthenticated(true);
         setUser(userInfo);
       } else {
-        // Token inválido o expirado
         setIsAuthenticated(false);
         setUser(null);
-        const protectedRoutes = ["/profile", "/settings", "/admin"];
+        const protectedRoutes = ["/profile", "/settings", "/adminDashboard", "/dashboard"];
         if (protectedRoutes.includes(router.pathname)) {
           router.push("/login");
         }
@@ -84,7 +99,7 @@ const useAuth = () => {
     } else {
       setIsAuthenticated(false);
       setUser(null);
-      const protectedRoutes = ["/profile", "/settings", "/admin"];
+      const protectedRoutes = ["/profile", "/settings", "/adminDashboard", "/dashboard"];
       if (protectedRoutes.includes(router.pathname)) {
         router.push("/login");
       }
@@ -98,7 +113,13 @@ const useAuth = () => {
     if (userInfo) {
       setIsAuthenticated(true);
       setUser(userInfo);
-      router.push("/dashboard");
+      
+      // Redirección condicional basada en el rol del usuario
+      if (isAdmin(userInfo)) {
+        router.push("/adminDashboard");
+      } else {
+        router.push("/dashboard");
+      }
     } else {
       console.error("Token inválido en login");
     }
@@ -108,7 +129,7 @@ const useAuth = () => {
     localStorage.removeItem("token");
     setIsAuthenticated(false);
     setUser(null);
-    router.push("/dashboard");
+    router.push("/login");
   };
 
   return {
@@ -116,6 +137,7 @@ const useAuth = () => {
     user,
     login,
     logout,
+    isAdmin: () => isAdmin(user), // Exponer función para usar en componentes
   };
 };
 

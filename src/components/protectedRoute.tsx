@@ -23,6 +23,10 @@ function ProtectedRoute({ children }: ProtectedRouteProps) {
     }
   }, [router]);
 
+  if (!isAuthenticated && isClient) {
+    return <p className="text-center text-gray-500 text-lg h-16">Loading...</p>;
+  }
+
   if(!isClient) return null;
 
   return isAuthenticated ? <>{children}</> : null;

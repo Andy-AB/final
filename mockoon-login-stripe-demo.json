@@ -1,0 +1,137 @@
+{
+  "uuid": "a53ff62a-8c18-4125-9555-c9c108965194",
+  "lastMigration": 33,
+  "name": "Mockoon login stripe demo",
+  "endpointPrefix": "",
+  "latency": 0,
+  "port": 3001,
+  "hostname": "",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "3073db48-ffad-4e4a-b582-5abb579ea07d",
+      "type": "http",
+      "documentation": "",
+      "method": "post",
+      "endpoint": "api/login",
+      "responses": [
+        {
+          "uuid": "65ad8f2a-e793-4acb-842e-e289626905c9",
+          "body": "{\r\n  \"endpoint\": \"/api/login\",\r\n  \"method\": \"POST\",\r\n  \"responses\": [\r\n    {\r\n      \"status\": 200,\r\n      \"body\": \"{% set user = (users | find: { email: request.body.email }) %}\\n{% if user and request.body.password == 'admin123' %}\\n  { \\\"access_token\\\": \\\"{{ user.access_token }}\\\" }\\n{% elseif user and request.body.password == 'editor123' %}\\n  { \\\"access_token\\\": \\\"{{ user.access_token }}\\\" }\\n{% elseif user and request.body.password == 'viewer123' %}\\n  { \\\"access_token\\\": \\\"{{ user.access_token }}\\\" }\\n{% else %}\\n  { \\\"message\\\": \\\"Credenciales inválidas\\\" }\\n{% endif %}\",\r\n      \"headers\": [\r\n        { \"key\": \"Content-Type\", \"value\": \"application/json\" }\r\n      ]\r\n    }\r\n  ]\r\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "a459ab47-ccf2-4eb5-99c5-152924a0a4d1",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "api/me",
+      "responses": [
+        {
+          "uuid": "3d97600a-c7b6-4ce3-96a7-7456dc843c48",
+          "body": "{\n  \"endpoint\": \"/api/me\",\n  \"method\": \"GET\",\n  \"responses\": [\n    {\n      \"status\": 200,\n      \"body\": \"{% if request.headers.authorization == 'Bearer {{ users.0.token }}' %}{{ users.0 | dump }}{% elseif request.headers.authorization == 'Bearer {{ users.1.token }}' %}{{ users.1 | dump }}{% elseif request.headers.authorization == 'Bearer {{ users.2.token }}' %}{{ users.2 | dump }}{% else %}{ \\\"error\\\": \\\"No autorizado\\\" }{% endif %}\",\n      \"headers\": [\n        { \"key\": \"Content-Type\", \"value\": \"application/json\" }\n      ]\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    }
+  ],
+  "rootChildren": [
+    {
+      "type": "route",
+      "uuid": "3073db48-ffad-4e4a-b582-5abb579ea07d"
+    },
+    {
+      "type": "route",
+      "uuid": "a459ab47-ccf2-4eb5-99c5-152924a0a4d1"
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [
+    {
+      "key": "Content-Type",
+      "value": "application/json"
+    },
+    {
+      "key": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "key": "Access-Control-Allow-Methods",
+      "value": "GET,POST,PUT,PATCH,DELETE,HEAD,OPTIONS"
+    },
+    {
+      "key": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Origin, Accept, Authorization, Content-Length, X-Requested-With"
+    }
+  ],
+  "proxyReqHeaders": [
+    {
+      "key": "",
+      "value": ""
+    }
+  ],
+  "proxyResHeaders": [
+    {
+      "key": "",
+      "value": ""
+    }
+  ],
+  "data": [
+    {
+      "uuid": "1300913e-d89b-423a-8f3e-0f36a569206b",
+      "id": "d1o8",
+      "name": "users",
+      "documentation": "",
+      "value": "[\n  {\n    \"userId\": \"1\",\n    \"username\": \"adminuser\",\n    \"email\": \"admin@example.com\",\n    \"roles\": [\"admin\"],\n    \"permissions\": [\n      \"read\",\n      \"manage_products\",\n      \"manage_orders\",\n      \"manage_users\",\n      \"view_analytics\"\n    ],\n      \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxIiwidXNlcm5hbWUiOiJhZG1pbnVzZXIiLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwicm9sZXMiOlsiYWRtaW4iXSwicGVybWlzc2lvbnMiOlsicmVhZCIsIm1hbmFnZV9wcm9kdWN0cyIsIm1hbmFnZV9vcmRlcnMiLCJtYW5hZ2VfdXNlcnMiLCJ2aWV3X2FuYWx5dGljcyJdLCJleHAiOjQ3OTk2ODAwMDB9.signature\"\n\n  },\n  {\n    \"userId\": \"2\",\n    \"username\": \"editoruser\",\n    \"email\": \"editor@example.com\",\n    \"roles\": [\"editor\"],\n    \"permissions\": [\n      \"read\",\n      \"manage_products\",\n      \"manage_orders\"\n    ],\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWlkIjoiMiIsInVzZXJuYW1lIjoiZWRpdG9ydXNlciIsImVtYWlsIjoiZWRpdG9yQGV4YW1wbGUuY29tIiwicm9sZXMiOlsiZWRpdG9yIl0sInBlcm1pc3Npb25zIjpbInJlYWQiLCJtYW5hZ2VfcHJvZHVjdHMiLCJtYW5hZ2Vfb3JkZXJzIl0sImV4cCI6NDc5OTY4MDAwMH0.signature\"\n  },\n  {\n    \"userId\": \"3\",\n    \"username\": \"vieweruser\",\n    \"email\": \"viewer@example.com\",\n    \"roles\": [\"viewer\"],\n    \"permissions\": [\n      \"read\"\n    ],\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIzIiwidXNlcm5hbWUiOiJ2aWV3ZXJ1c2VyIiwiZW1haWwiOiJ2aWV3ZXJAZXhhbXBsZS5jb20iLCJyb2xlcyI6WyJ2aWV3ZXIiXSwicGVybWlzc2lvbnMiOlsicmVhZCJdLCJleHAiOjQ3OTk2ODAwMDB9.signature\"\n  }\n]"
+    }
+  ],
+  "callbacks": []
+}
